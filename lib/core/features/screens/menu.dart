@@ -8,6 +8,7 @@ import 'package:ahmed/core/features/widgets/header_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ahmed/core/routing/route.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:ahmed/services/api_service.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -17,6 +18,7 @@ class MenuPage extends StatefulWidget {
 }
 
 class _MenuPageState extends State<MenuPage> {
+  final ApiService _apiService = ApiService();
   String _name = "Student Name";
   String _studentCode = "Code";
   String _studentId = "ID";
@@ -28,6 +30,7 @@ class _MenuPageState extends State<MenuPage> {
   void initState() {
     super.initState();
     _loadUserData();
+    _fetchFreshUserData();
   }
 
   Future<void> _loadUserData() async {
@@ -42,61 +45,27 @@ class _MenuPageState extends State<MenuPage> {
     });
   }
 
-  Future<void> _showLanguageDialog() async {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-      ),
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _isArabic ? "اختر اللغة" : "Select Language",
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              ListTile(
-                leading: const Icon(Icons.language, color: Colors.blue),
-                title: const Text("English"),
-                trailing: !_isArabic ? const Icon(Icons.check, color: Colors.green) : null,
-                onTap: () {
-                  _setLanguage(false);
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.language, color: Colors.green),
-                title: const Text("العربية"),
-                trailing: _isArabic ? const Icon(Icons.check, color: Colors.green) : null,
-                onTap: () {
-                  _setLanguage(true);
-                  Navigator.pop(context);
-                },
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _setLanguage(bool isArabic) async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _isArabic = isArabic;
-    });
-    await prefs.setBool('is_arabic', isArabic);
+  Future<void> _fetchFreshUserData() async {
+    try {
+      final student = await _apiService.getCurrentUser();
+      if (student != null && mounted) {
+        setState(() {
+          if (student.fullName.isNotEmpty) _name = student.fullName;
+          if (student.studentCode.isNotEmpty) _studentCode = student.studentCode;
+          if (student.departmentName != null && student.departmentName!.isNotEmpty) {
+            _department = student.departmentName!;
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint("Error fetching fresh user data: $e");
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     const bgGray = Color(0xFFF8F9FB);
-    const headerColor = Color(0xFF6F6AA8); // Header Purple/Slate color
+    const headerColor = Color(0xFF6F6AA8);
     const textDark = Color(0xFF32324D);
     const textGrey = Color(0xFF8E8E93);
 
@@ -193,15 +162,6 @@ class _MenuPageState extends State<MenuPage> {
                       const SizedBox(height: 16),
                       _menuItem(
                         context,
-                        Icons.language,
-                        _isArabic ? "اللغة" : "Language",
-                        _isArabic ? "العربية - English" : "English - العربية",
-                        const SizedBox(),
-                        onTap: _showLanguageDialog,
-                      ),
-                      const SizedBox(height: 16),
-                      _menuItem(
-                        context,
                         Icons.help_outline,
                         _isArabic ? "المساعدة والدعم" : "Help & Support",
                         _isArabic ? "الأسئلة الشائعة والإرشادات" : "FAQs and guides",
@@ -214,6 +174,7 @@ class _MenuPageState extends State<MenuPage> {
                         _isArabic ? "الإصدار" : "Version",
                         "${_isArabic ? 'إصدار التطبيق' : 'App version'} 1.0.0",
                         const SizedBox(),
+                        showArrow: false,
                       ),
                       
                       const SizedBox(height: 30),
@@ -309,7 +270,7 @@ class _MenuPageState extends State<MenuPage> {
     );
   }
 
-  Widget _menuItem(BuildContext context, IconData icon, String title, String subtitle, Widget page, {VoidCallback? onTap}) {
+  Widget _menuItem(BuildContext context, IconData icon, String title, String subtitle, Widget page, {VoidCallback? onTap, bool showArrow = true}) {
     return GestureDetector(
       onTap: onTap ?? () {
         if (page is! SizedBox) {
@@ -363,7 +324,7 @@ class _MenuPageState extends State<MenuPage> {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFFB0B0C0)),
+            if (showArrow) const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFFB0B0C0)),
           ],
         ),
       ),

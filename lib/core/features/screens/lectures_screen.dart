@@ -78,7 +78,7 @@ class _LecturesScreenState extends State<LecturesScreen>
         } catch (_) {}
       }
 
-      final data = await _apiService.getLectures();
+      final data = await _apiService.getLectures(classId: studentClassId);
       
       if (mounted) {
         setState(() {
@@ -187,7 +187,7 @@ class _LecturesScreenState extends State<LecturesScreen>
                           child: LectureCard(
                             id: lecture.id,
                             title: lecture.title,
-                            instructor: lecture.instructorName ?? "N/A",
+                            instructor: lecture.instructorName ?? "",
                             time: "${lecture.startTime} - ${lecture.endTime}",
                             students: '${lecture.attendanceCount} students',
                             location: lecture.roomName ?? "TBA",
@@ -211,7 +211,7 @@ class _LecturesScreenState extends State<LecturesScreen>
                           child: LectureCard(
                             id: lecture.id,
                             title: lecture.title,
-                            instructor: lecture.instructorName ?? "N/A",
+                            instructor: lecture.instructorName ?? "",
                             time: "${lecture.startTime} - ${lecture.endTime}",
                             students: '-- students',
                             location: lecture.roomName ?? "TBA",

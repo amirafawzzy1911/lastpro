@@ -40,7 +40,7 @@ class _MyProfileState extends State<MyProfile> {
     if (mounted) {
       setState(() {
         _nameController.text = cachedName;
-        _idController.text = cachedId;
+      //  _idController.text = cachedId;//
         _codeController.text = cachedCode;
         _emailController.text = cachedEmail;
         _phoneController.text = cachedPhone;
@@ -70,7 +70,7 @@ class _MyProfileState extends State<MyProfile> {
           _idController.text = student.id;
           _codeController.text = student.studentCode;
           _emailController.text = student.email;
-          _phoneController.text = student.phone ?? "N/A";
+          _phoneController.text = student.phone ?? "";
           _isLoading = false;
         });
         
@@ -159,9 +159,9 @@ class _MyProfileState extends State<MyProfile> {
                       children: [
                         _infoField("Full Name", _nameController),
                         _infoField("Student Code", _codeController),
-                        _infoField("Student ID (System)", _idController),
+                      //  _infoField("Student ID (System)", _idController),//
                         _infoField("Email Address", _emailController),
-                        _infoField("Phone Number", _phoneController),
+                      //  _infoField("Phone Number", _phoneController),//
                       ],
                     ),
                   ),

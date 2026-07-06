@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ahmed/core/features/screens/lectures_screen.dart';
 import 'package:ahmed/core/features/screens/weekly_schedule_screen.dart';
-import 'package:ahmed/core/features/screens/notifications_screen.dart';
 import 'package:ahmed/core/features/screens/menu.dart';
 import 'package:ahmed/core/features/widgets/header_background.dart';
 import 'package:ahmed/services/api_service.dart';
@@ -32,6 +31,7 @@ class _TermAttendancePageState extends State<TermAttendancePage> {
   }
 
   Future<void> _loadData() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -44,13 +44,16 @@ class _TermAttendancePageState extends State<TermAttendancePage> {
           _apiService.getModules(classId: classId),
         ]);
         
-        setState(() {
-          _allRecords = results[0];
-          _modules = results[1];
-          _isLoading = false;
-        });
+        if (mounted) {
+          setState(() {
+            _allRecords = results[0];
+            _modules = results[1];
+          });
+        }
       }
     } catch (e) {
+      debugPrint("Error loading attendance data: $e");
+    } finally {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -58,14 +61,23 @@ class _TermAttendancePageState extends State<TermAttendancePage> {
   List<dynamic> get _filteredRecords {
     return _allRecords.where((record) {
       if (_selectedModuleId != null) {
-        final recModuleId = record['session']?['moduleId']?.toString() ?? record['session']?['module']?['id']?.toString();
+        final recModuleId = (record['session']?['moduleId'] ?? 
+                             record['session']?['module']?['id'] ?? 
+                             record['moduleId'])?.toString();
         if (recModuleId != _selectedModuleId) return false;
       }
-      if (record['timestamp'] != null) {
-        final dt = DateTime.tryParse(record['timestamp']);
+
+      if (record['timestamp'] != null || record['date'] != null) {
+        final dt = DateTime.tryParse(record['timestamp'] ?? record['date'] ?? "");
         if (dt != null) {
-          if (_startDate != null && dt.isBefore(_startDate!)) return false;
-          if (_endDate != null && dt.isAfter(_endDate!.add(const Duration(days: 1)))) return false;
+          if (_startDate != null) {
+            final start = DateTime(_startDate!.year, _startDate!.month, _startDate!.day);
+            if (dt.isBefore(start)) return false;
+          }
+          if (_endDate != null) {
+            final end = DateTime(_endDate!.year, _endDate!.month, _endDate!.day, 23, 59, 59);
+            if (dt.isAfter(end)) return false;
+          }
         }
       }
       return true;
@@ -94,7 +106,7 @@ class _TermAttendancePageState extends State<TermAttendancePage> {
     const textLight = Color(0xFF9EA1B5);
     
     final filtered = _filteredRecords;
-    int present = filtered.where((r) => r['status']?.toString().toUpperCase() == 'PRESENT').length;
+    int present = filtered.where((r) => r['status']?.toString().toUpperCase() == 'PRESENT' || r['status']?.toString().toUpperCase() == 'ATTENDED').length;
     int total = filtered.length;
     int absent = total - present;
     double rate = total > 0 ? (present / total) * 100 : 0.0;
@@ -224,6 +236,19 @@ class _TermAttendancePageState extends State<TermAttendancePage> {
                             ],
                           ),
                           const SizedBox(height: 16),
+                          if (filtered.isEmpty && !_isLoading)
+                            const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(40.0),
+                                child: Column(
+                                  children: [
+                                    Icon(Icons.history_toggle_off, size: 64, color: Color(0xFFB4B4CC)),
+                                    SizedBox(height: 16),
+                                    Text("No records found", style: TextStyle(color: Color(0xFF9EA1B5), fontSize: 16)),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ...filtered.map((r) => _attendanceCard(r)),
                           const SizedBox(height: 120),
                         ],
@@ -278,10 +303,11 @@ class _TermAttendancePageState extends State<TermAttendancePage> {
   }
 
   Widget _attendanceCard(dynamic record) {
-    final bool present = record['status']?.toString().toUpperCase() == 'PRESENT';
+    final status = record['status']?.toString().toUpperCase() ?? "";
+    final bool present = status == 'PRESENT' || status == 'ATTENDED';
     final String subject = record['session']?['module']?['name'] ?? record['session']?['name'] ?? "Subject";
     final dt = DateTime.tryParse(record['timestamp'] ?? "");
-    final dateStr = dt != null ? DateFormat('EEEE, MMM d, yyyy').format(dt) : "N/A";
+    final dateStr = dt != null ? DateFormat('EEEE, MMM d, yyyy').format(dt) : "";
     final timeStr = dt != null ? DateFormat('hh:mm a').format(dt) : "";
 
     return Container(

@@ -68,18 +68,16 @@ class _QRScannerScreenState extends State<QRScannerScreen>
       );
 
       if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => AttendanceConfirmedPage(
-              attendanceDetails: {
-                ...(widget.lectureData ?? {}),
-                'check_in_no': "#${result['data']?['markedAt'] != null ? 'OK' : '??'}",
-                'timestamp': result['data']?['markedAt'],
-              },
-            ),
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Attendance Recorded Successfully!'),
+            backgroundColor: Colors.green,
           ),
         );
+        
+        // Return to MyProfile page as requested
+        Navigator.popUntil(context, (route) => route.isFirst);
+        Navigator.pushReplacementNamed(context, '/my_profile');
       }
     } catch (e) {
       if (mounted) {

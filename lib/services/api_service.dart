@@ -71,8 +71,10 @@ class ApiService {
 
       // 1. Live Sessions - High Priority for current status
       try {
+        String liveUrl = '$baseUrl/live/my-sessions';
+        if (classId != null && classId.isNotEmpty) liveUrl += '?classId=$classId';
         final liveRes = await http.get(
-          Uri.parse('$baseUrl/live/my-sessions'),
+          Uri.parse(liveUrl),
           headers: {'accept': '*/*', 'Authorization': 'Bearer $token'},
         );
         if (liveRes.statusCode == 200) {
@@ -113,8 +115,7 @@ class ApiService {
   Future<List<dynamic>> getWeeklySchedule({String? classId}) async {
     try {
       final token = await _getToken();
-      String url = '$baseUrl/schedules';
-      if (classId != null && classId.isNotEmpty) url += '?classId=$classId';
+      String url = classId != null ? '$baseUrl/sessions?classId=$classId' : '$baseUrl/schedules';
       final response = await http.get(Uri.parse(url), headers: {'accept': '*/*', 'Authorization': 'Bearer $token'});
       if (response.statusCode == 200) {
         final dynamic decoded = jsonDecode(response.body);

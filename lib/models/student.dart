@@ -31,8 +31,8 @@ class Student {
 
     return Student(
       id: (student['id'] ?? user['id'] ?? root['id'] ?? root['studentId'] ?? '').toString(),
-      fullName: user['fullName'] ?? user['name'] ?? student['fullName'] ?? root['fullName'] ?? 'Student',
-      studentCode: student['studentCode'] ?? student['code'] ?? user['studentCode'] ?? user['code'] ?? root['studentCode'] ?? root['code'] ?? 'N/A',
+      fullName: user['fullName'] ?? user['name'] ?? student['fullName'] ?? root['fullName'] ?? '',
+      studentCode: student['studentCode'] ?? student['code'] ?? user['studentCode'] ?? user['code'] ?? root['studentCode'] ?? root['code'] ?? '',
       email: user['email'] ?? student['email'] ?? root['email'] ?? '',
       phone: user['phone'] ?? student['phone'] ?? root['phone'],
       role: user['role'] ?? root['role'] ?? 'STUDENT',

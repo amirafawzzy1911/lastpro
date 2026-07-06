@@ -63,7 +63,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
   }
 
   String _formatTime(String t) {
-    if (t.isEmpty) return "N/A";
+    if (t.isEmpty) return "";
     if (t.contains('T')) {
       try {
         final dt = DateTime.parse(t);
@@ -164,7 +164,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                                 className: s.className ?? "Academic Class",
                                 location: s.roomName ?? "Hall A-101",
                                 timeRange: timeRange,
-                                instructor: s.instructorName ?? "N/A",
+                                instructor: s.instructorName ?? "",
                                 dayInfo: "$_selectedDay • $duration",
                               );
                             },
